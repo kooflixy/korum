@@ -14,14 +14,13 @@ PgPositiveInt = Annotated[int, Field(gt=0, le=PG_INT_MAX)]
 class PaginationParams:
     def __init__(
         self,
-        page: PgPositiveInt = 1,
-        per_page: PgPositiveInt = settings.RECORDS_COUNT_ON_PAGE,
+        page: PgInt = 1,
+        per_page: PgInt = settings.RECORDS_COUNT_ON_PAGE,
     ):
-        self.page = max(1, page)
         self.per_page = max(1, min(40, per_page))
 
-        if self.per_page * (self.page - 1) > PG_INT_MAX:
-            self.page = PG_INT_MAX // self.per_page
+        max_page = PG_INT_MAX // self.per_page + 1
+        self.page = max(1, min(max_page, page))
 
 
 Username = Annotated[
