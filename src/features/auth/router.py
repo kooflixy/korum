@@ -138,7 +138,7 @@ async def get_current_user(user: UserResponse = Depends(get_current_auth_user)):
 
 
 @router.patch("/me/avatar", tags=["Auth"])
-async def udpate_user_avatar(
+async def update_user_avatar(
     update_avatar: ValidatedFile = Depends(
         validate_file(
             settings.MAX_AVATAR_MEDIAFILE_SIZE, settings.ALLOWED_AVATAR_MIME_TYPES
