@@ -8,9 +8,11 @@ from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
+from testcontainers.community.minio import MinioContainer
+from testcontainers.community.postgres import PostgresContainer
 
-from src.core.s3.service import S3Service, get_s3_service
 from src.core.config import settings
+from src.core.s3.service import S3Service, get_s3_service
 from src.db import get_async_session
 from src.features.auth.repository import RefreshTokenRepository
 from src.features.auth.schemas import UserCreate
@@ -24,53 +26,50 @@ from src.features.posts.repository import PostRepository
 from src.features.users.repository import UserRepository
 from src.main import app
 
-from testcontainers.community.postgres import PostgresContainer
-from testcontainers.community.minio import MinioContainer
 
-
-@pytest.fixture(scope='session')
+@pytest.fixture(scope="session")
 def s3_container():
-    with MinioContainer(image='chainguard/minio:latest') as container:
+    with MinioContainer(image="chainguard/minio:latest") as container:
         yield container
+
 
 @pytest.fixture()
 def s3_service(s3_container):
     s3_cfg = s3_container.get_config()
     s3_client = s3_container.get_client()
 
-    bucket_name = 'test'
+    bucket_name = "test"
     s3_client.make_bucket(bucket_name)
 
     try:
         yield S3Service(
-            access_key=s3_cfg['access_key'],
-            endpoint_url='http://'+s3_cfg['endpoint'],
-            secret_key=s3_cfg['secret_key'],
+            access_key=s3_cfg["access_key"],
+            endpoint_url="http://" + s3_cfg["endpoint"],
+            secret_key=s3_cfg["secret_key"],
             bucket_name=bucket_name,
         )
     finally:
-        for obj in s3_client.list_objects('test', recursive=True):
-            s3_client.remove_object('test', obj.object_name)
+        for obj in s3_client.list_objects("test", recursive=True):
+            s3_client.remove_object("test", obj.object_name)
         s3_client.remove_bucket(bucket_name)
+
 
 @pytest.fixture(scope="session")
 def postgres_container():
-    with PostgresContainer(
-        "postgres:16",
-        driver='asyncpg'
-    ) as container:
+    with PostgresContainer("postgres:16", driver="asyncpg") as container:
         yield container
 
-@pytest_asyncio.fixture(scope='session')
+
+@pytest_asyncio.fixture(scope="session")
 async def test_engine(postgres_container):
     engine = create_async_engine(
-        postgres_container.get_connection_url(),
-        poolclass=NullPool
+        postgres_container.get_connection_url(), poolclass=NullPool
     )
 
     yield engine
 
     await engine.dispose()
+
 
 @pytest.fixture(scope="session", autouse=True)
 def db_migrations(postgres_container):

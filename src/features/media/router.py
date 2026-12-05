@@ -9,7 +9,7 @@ from fastapi import (
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
-from src.core.s3 import get_s3_service, S3Service
+from src.core.s3 import S3Service, get_s3_service
 from src.core.s3.utils import generate_uuid_filename
 from src.core.types import PgPositiveInt
 from src.db import get_async_session
@@ -24,8 +24,10 @@ router = APIRouter(prefix="/media", tags=["Media"])
 
 
 @router.get("/{object_key}")
-async def get_media(object_key: str,
-    s3_service: S3Service = Depends(get_s3_service),):
+async def get_media(
+    object_key: str,
+    s3_service: S3Service = Depends(get_s3_service),
+):
     try:
         s3_file = await s3_service.get_file(object_key)
     except ClientError as exc:

@@ -3,7 +3,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.s3 import get_s3_service, S3Service
+from src.core.s3 import S3Service, get_s3_service
 from src.core.types import PaginationParams, PgPositiveInt
 from src.db import get_async_session
 from src.features.auth.service import get_current_auth_user

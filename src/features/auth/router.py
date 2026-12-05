@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
-from src.core.s3 import generate_uuid_filename, get_s3_service, S3Service
+from src.core.s3 import S3Service, generate_uuid_filename, get_s3_service
 from src.db import get_async_session
 from src.features.auth.repository import RefreshTokenRepository
 from src.features.auth.schemas import (
