@@ -3,7 +3,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from src.core.s3.service import s3_service
+from src.core.s3 import get_s3_service, S3Service
 from src.core.types import PaginationParams, PgPositiveInt
 from src.db import get_async_session
 from src.features.auth.service import get_current_auth_user
@@ -112,6 +112,7 @@ async def delete_post(
     post_id: PgPositiveInt,
     user: UserResponse = Depends(get_current_auth_user),
     session: AsyncSession = Depends(get_async_session),
+    s3_service: S3Service = Depends(get_s3_service),
 ):
     post = await PostRepository.get(session, post_id)
 

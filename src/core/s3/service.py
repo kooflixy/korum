@@ -71,3 +71,7 @@ s3_service = S3Service(
     endpoint_url=settings.S3_ENDPOINT_URL,
     bucket_name=settings.S3_BUCKET,
 )
+
+
+def get_s3_service() -> S3Service:
+    return s3_service

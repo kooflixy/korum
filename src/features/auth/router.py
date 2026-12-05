@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from src.core.config import settings
-from src.core.s3 import generate_uuid_filename, s3_service
+from src.core.s3 import generate_uuid_filename, get_s3_service, S3Service
 from src.db import get_async_session
 from src.features.auth.repository import RefreshTokenRepository
 from src.features.auth.schemas import (
@@ -146,6 +146,7 @@ async def udpate_user_avatar(
     ),
     user: UserResponse = Depends(get_current_auth_user),
     session: AsyncSession = Depends(get_async_session),
+    s3_service: S3Service = Depends(get_s3_service),
 ):
     if user.avatar_key:
         await s3_service.remove_file(user.avatar_key)
