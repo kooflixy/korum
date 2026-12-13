@@ -35,7 +35,7 @@ async def get_media(
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Медиафайл не найден"
             )
-        raise exc
+        raise
 
     return Response(content=s3_file.content, media_type=s3_file.media_type)
 
@@ -71,7 +71,7 @@ async def delete_media(
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND, detail="Медиафайл не найден"
             )
-        raise exc
+        raise
 
 
 @router.post("/upload", response_model=MediaResponse)

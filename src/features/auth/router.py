@@ -202,7 +202,7 @@ async def change_user_password(
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST, detail="Неверный пароль"
             )
-        raise exc
+        raise
 
     if validate_password(update_data.new_password, user_record.hashed_password):
         raise new_password_is_current_exc
