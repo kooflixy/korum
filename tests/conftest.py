@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from io import BytesIO
 
 import pytest
 import pytest_asyncio
@@ -6,6 +7,7 @@ import time_machine
 from alembic import command
 from alembic.config import Config
 from httpx import ASGITransport, AsyncClient
+from PIL import Image
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.pool import NullPool
 from testcontainers.community.minio import MinioContainer
@@ -204,3 +206,29 @@ async def expired_access_token(client: AsyncClient, base_data: dict):
     ):
         token = create_access_token(user_id, username)
     return token
+
+
+@pytest_asyncio.fixture
+def image_factory():
+    def generate_image(
+        width: int = 100,
+        height: int = 100,
+        format: str = "JPEG",
+        color: str = "red",
+    ) -> bytes:
+        with Image.new("RGB", (width, height), color) as image:
+            with BytesIO() as buffer:
+                image.save(buffer, format=format)
+                return buffer.getvalue()
+
+    return generate_image
+
+
+@pytest_asyncio.fixture
+async def uploaded_image(image_factory, s3_service: S3Service):
+    content = image_factory()
+    object_key = "test-image.jpeg"
+
+    await s3_service.upload_file(content, object_key, "image/jpeg")
+
+    return object_key, content
