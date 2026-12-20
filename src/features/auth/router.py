@@ -137,7 +137,7 @@ async def get_current_user(user: UserResponse = Depends(get_current_auth_user)):
     return user
 
 
-@router.patch("/me/avatar", tags=["Auth"])
+@router.patch("/me/avatar", response_model=str, tags=["Auth"])
 async def update_user_avatar(
     update_avatar: ValidatedFile = Depends(
         validate_file(
@@ -160,6 +160,8 @@ async def update_user_avatar(
     await s3_service.upload_file(
         await update_avatar.file.read(), object_key, update_avatar.mime_type
     )
+
+    return object_key
 
 
 @router.patch("/me", response_model=UserResponse, tags=["Auth"])
