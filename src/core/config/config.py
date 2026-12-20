@@ -41,7 +41,7 @@ class Settings(BaseSettings):
 
     MAX_AVATAR_MEDIAFILE_SIZE: int = 2 * 1024 * 1024  # 2MB
     ALLOWED_AVATAR_MIME_TYPES: set = {"image/jpeg"}
-    DEFAULT_AVATAR_KEY: str = "default_avatar.png"
+    DEFAULT_AVATAR_KEY: str = "default_avatar.jpeg"
 
     MAX_POST_MEDIAFILE_SIZE: int = 5 * 1024 * 1024  # 5MB
     ALLOWED_POST_MIME_TYPES: set = {
